@@ -19,7 +19,10 @@ export function SiteHeader() {
         <Logo className="shrink-0" />
 
         <nav aria-label="Primary" className="hidden lg:flex lg:flex-1 lg:justify-center">
-          <NavLinks items={mainNav} variant="desktop" />
+          {/* Highlights the current page. On pages with a [slug], the path is only known per request. */}
+          <Suspense>
+            <NavLinks items={mainNav} variant="desktop" />
+          </Suspense>
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 lg:flex">
@@ -33,15 +36,17 @@ export function SiteHeader() {
         </div>
 
         <div className="ml-auto lg:hidden">
-          <MobileNav
-            items={mainNav}
-            primaryAction={headerActions.listEvent}
-            accountSlot={
-              <Suspense fallback={<Skeleton className="h-11 w-full rounded-full" />}>
-                <HeaderAccount variant="mobile" />
-              </Suspense>
-            }
-          />
+          <Suspense fallback={<Skeleton className="size-11 rounded-full" />}>
+            <MobileNav
+              items={mainNav}
+              primaryAction={headerActions.listEvent}
+              accountSlot={
+                <Suspense fallback={<Skeleton className="h-11 w-full rounded-full" />}>
+                  <HeaderAccount variant="mobile" />
+                </Suspense>
+              }
+            />
+          </Suspense>
         </div>
       </Container>
     </header>

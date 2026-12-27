@@ -12,7 +12,6 @@ import { Neighborhoods } from "@/features/landing/components/Neighborhoods";
 import { OrganizerCta } from "@/features/landing/components/OrganizerCta";
 import { TelegramCta } from "@/features/landing/components/TelegramCta";
 import { ValueProps } from "@/features/landing/components/ValueProps";
-import { getFeaturedEvents } from "@/features/events/queries/get-featured-events";
 import { faqItems } from "@/features/landing/data/faq";
 import { buildPageMetadata } from "@/lib/metadata";
 import { faqJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
@@ -25,14 +24,12 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function HomePage() {
-  const featuredEvents = getFeaturedEvents(6);
-
   return (
     <>
       <JsonLd data={[organizationJsonLd(), websiteJsonLd(), faqJsonLd(faqItems)]} />
       <Hero />
       <ValueProps />
-      <FeaturedEvents events={featuredEvents} />
+      <FeaturedEvents />
       <Categories />
       <Neighborhoods />
       <HowItWorks />

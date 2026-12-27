@@ -20,6 +20,8 @@ export interface Event {
     location?: {
         lat: number;
         lng: number;
-        address: string;
+        address?: string;
     };
+    /** Demo listing: labelled as such and kept out of search engines. */
+    isSample: boolean;
 }

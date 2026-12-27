@@ -45,9 +45,14 @@ export default function EventCard({
 
             <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <div className="flex items-center justify-between gap-3">
-                    <Badge tone={category?.tone ?? "primary"}>
-                        {event.category}
-                    </Badge>
+                    <div className="flex flex-wrap gap-2">
+                        <Badge tone={category?.tone ?? "primary"}>
+                            {event.category}
+                        </Badge>
+                        {event.isSample ? (
+                            <Badge tone="neutral">Sample</Badge>
+                        ) : null}
+                    </div>
                     <FavoriteButton
                         eventId={event.id}
                         eventTitle={event.title}

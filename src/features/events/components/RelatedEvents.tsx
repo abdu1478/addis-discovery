@@ -1,4 +1,4 @@
-import { getFeaturedEvents } from "../queries/get-featured-events";
+import { getUpcomingEvents } from "../queries/get-upcoming-events";
 import EventCard from "./EventCard";
 
 export async function RelatedEvents({
@@ -8,7 +8,7 @@ export async function RelatedEvents({
     category: string;
     excludeId: string;
 }) {
-    const events = await getFeaturedEvents(100);
+    const events = (await getUpcomingEvents()) ?? [];
     const related = events
         .filter((e) => e.category === category && e.id !== excludeId)
         .slice(0, 3);

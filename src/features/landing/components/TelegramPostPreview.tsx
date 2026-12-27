@@ -1,11 +1,11 @@
 import { siteConfig } from "@/config/site";
 import { routes } from "@/config/routes";
-import { getFeaturedEvents } from "@/features/events/queries/get-featured-events";
+import { getUpcomingEvents } from "@/features/events/queries/get-upcoming-events";
 import { formatDate } from "@/lib/formatDate";
 
 /** Shows what a channel post looks like: short details and a link to the full page. */
 export async function TelegramPostPreview() {
-    const [event] = await getFeaturedEvents(1);
+    const event = (await getUpcomingEvents())?.[0];
 
     if (!event) return null;
 

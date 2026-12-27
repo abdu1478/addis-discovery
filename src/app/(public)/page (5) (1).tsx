@@ -11,10 +11,7 @@ import { routes } from "@/config/routes";
 import { siteConfig } from "@/config/site";
 import FavoriteButton from "@/features/events/components/favorite-button";
 import { findCategoryByName } from "@/features/events/lib/categories";
-import {
-    getEventBySlug,
-    getEventSlugs,
-} from "@/features/events/queries/get-event-by-slug";
+import { getEventBySlug } from "@/features/events/queries/get-event-by-slug";
 import { formatDate } from "@/lib/formatDate";
 import { googleMapsDirectionsUrl } from "@/lib/map";
 import { buildPageMetadata } from "@/lib/metadata";
@@ -26,19 +23,10 @@ import { RelatedEvents } from "@/features/events/components/RelatedEvents";
 
 type Props = {
     params: Promise<{ slug: string }>;
-    slugs: string[];
 };
-
-const isSample = (id: string) => id.startsWith("sample-");
-
-export async function generateStaticParams() {
-    const slugs = await getEventSlugs();
-    return slugs.map((slug: string) => ({ slug }));
-}
 
 export async function generateMetadata({
     params,
-    slugs,
 }: Props): Promise<Metadata> {
     const { slug } = await params;
     const event = await getEventBySlug(slug);
@@ -58,7 +46,7 @@ export async function generateMetadata({
         title: event.title,
         description,
         path: `${routes.events}/${event.slug}`,
-        noIndex: isSample(event.id), // sample events must not be indexed
+        noIndex: event.isSample, // sample events must not be indexed
     });
 
     return {
@@ -94,7 +82,7 @@ export default async function EventDetailsPage({ params }: Props) {
 
     return (
         <>
-            {!isSample(event.id) ? <JsonLd data={eventJsonLd(event)} /> : null}
+            {!event.isSample ? <JsonLd data={eventJsonLd(event)} /> : null}
 
             <Container className="py-8 lg:py-12">
                 <nav
@@ -134,7 +122,7 @@ export default async function EventDetailsPage({ params }: Props) {
                         <Badge tone={category?.tone ?? "primary"}>
                             {event.category}
                         </Badge>
-                        {isSample(event.id) ? (
+                        {event.isSample ? (
                             <Badge tone="neutral">Sample event</Badge>
                         ) : null}
                     </div>

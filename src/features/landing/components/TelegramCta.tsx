@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/Icon";
 import { Section } from "@/components/ui/Section";
@@ -29,7 +30,9 @@ export function TelegramCta() {
           </div>
         </div>
 
-        <TelegramPostPreview />
+        <Suspense>
+          <TelegramPostPreview />
+        </Suspense>
       </div>
     </Section>
   );

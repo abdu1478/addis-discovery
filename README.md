@@ -1,4 +1,19 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Addis Discovery
+
+Event discovery for Addis Ababa: browse and search events, and save favorites to an account.
+Built with Next.js, Tailwind CSS, Supabase and Leaflet.
+
+## Database setup
+
+In the Supabase SQL editor, run:
+
+1. `database/migration/0001_events_and_favorites.sql`: tables and access rules. Run it once.
+2. `database/seed.sql` (optional): seven demo events, labelled "Sample" on the site.
+
+Then copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
+
+To add an event, insert a row in the `events` table. It stays hidden until its `status` is `published`.
+Changes can take a few minutes to appear on the site.
 
 ## Getting Started
 

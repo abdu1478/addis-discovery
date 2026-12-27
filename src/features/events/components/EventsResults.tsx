@@ -1,5 +1,6 @@
-import { getFeaturedEvents } from "../queries/get-featured-events";
+import { getUpcomingEvents } from "../queries/get-upcoming-events";
 import EventExplorer from "./EventExplorer";
+import { EventsUnavailable } from "./EventsUnavailable";
 
 type EventsResultsProps = {
     searchParams: Promise<{ q?: string; category?: string }>;
@@ -9,10 +10,8 @@ export default async function EventsResults({
     searchParams,
 }: EventsResultsProps) {
     const { q = "", category = "All" } = await searchParams;
-    const events = await getFeaturedEvents(6);
-
-    console.log("Is events an array?", Array.isArray(events));
-console.log("Events value:", events);
+    const events = await getUpcomingEvents();
+    if (!events) return <EventsUnavailable />;
 
     const needle = q.trim().toLowerCase();
     const filteredEvents = events.filter((event) => {

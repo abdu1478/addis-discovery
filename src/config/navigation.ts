@@ -22,6 +22,7 @@ export const mainNav: readonly NavLink[] = [
     { label: "FAQ", href: `/#${sectionIds.faq}` },
 ];
 export const accountLinks: readonly NavLink[] = [
+    { label: "Saved events", href: routes.favorites },
     { label: "View Profile", href: "/profile" },
 ];
 

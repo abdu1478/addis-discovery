@@ -1,13 +1,26 @@
-import type { Event } from "@/features/events/types/event";
-import { getFeaturedEvents } from "./get-featured-events";
+import { cacheLife } from "next/cache";
+import { connection } from "next/server";
+import { createPublicClient } from "@/lib/supabase/public";
+import type { Event } from "../types/event";
+import { EVENT_COLUMNS, toEvent, type EventRow } from "./event-row";
 
-// Swap these for your real events source (your get-events.ts) when it can look up one event.
-export async function getEventBySlug(slug: string): Promise<Event | null> {
-    const events = await getFeaturedEvents(100);
-    return events.find((event) => event.slug === slug) ?? null;
+async function fetchEventBySlug(slug: string): Promise<Event | null> {
+    "use cache";
+    cacheLife("minutes");
+
+    const { data, error } = await createPublicClient()
+        .from("events")
+        .select(EVENT_COLUMNS)
+        .eq("slug", slug)
+        .maybeSingle()
+        .overrideTypes<EventRow, { merge: false }>();
+    if (error) throw new Error(`Could not load event: ${error.message}`);
+
+    return data ? toEvent(data) : null;
 }
 
-export async function getEventSlugs(): Promise<string[]> {
-    const events = await getFeaturedEvents(100);
-    return events.map((event) => event.slug);
+/** Includes past events, so shared links and saved events keep working. */
+export async function getEventBySlug(slug: string): Promise<Event | null> {
+    await connection();
+    return fetchEventBySlug(slug);
 }

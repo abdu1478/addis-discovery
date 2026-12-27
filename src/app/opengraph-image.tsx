@@ -35,7 +35,7 @@ export default function OpengraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.02, letterSpacing: -2 }}>
-            What’s happening in {siteConfig.city}
+            {`What’s happening in ${siteConfig.city}`}
           </div>
           <div style={{ fontSize: 34, color: "#e3def0", maxWidth: 900 }}>
             Concerts, art, coffee festivals and community events, all in one place.
