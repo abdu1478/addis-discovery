@@ -1,4 +1,4 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import type { Event } from "../types/event";
@@ -7,6 +7,7 @@ import { EVENT_COLUMNS, toEvent, type EventRow } from "./event-row";
 async function fetchEventBySlug(slug: string): Promise<Event | null> {
     "use cache";
     cacheLife("minutes");
+    cacheTag("events");
 
     const { data, error } = await createPublicClient()
         .from("events")
