@@ -144,16 +144,3 @@ export function parseEventForm(formData: FormData) {
         },
     };
 }
-
-/** "Jazz night" on 30 Dec 2026 gives "jazz-night-2026-12-30". Titles with no Latin letters give "event-...". */
-export function buildSlug(title: string, startsAt: string): string {
-    const words = title
-        .normalize("NFKD")
-        .toLowerCase()
-        .replace(/[\u0300-\u036f'’]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .slice(0, 60)
-        .replace(/^-+|-+$/g, "");
-
-    return `${words || "event"}-${toAddisInput(startsAt).slice(0, 10)}`;
-}

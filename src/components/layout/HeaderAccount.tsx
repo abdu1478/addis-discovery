@@ -26,7 +26,8 @@ export async function HeaderAccount({ variant }: HeaderAccountProps) {
   const name = fullName || user.email || "Your account";
   const initial = name.charAt(0).toUpperCase() || "?";
 
-  const links = (await isAdmin()) ? [{ label: "Admin", href: routes.admin }, ...accountLinks] : accountLinks;
+  // The menu must work while the API is down, just without the Admin link.
+  const links = (await isAdmin().catch(() => false)) ? [{ label: "Admin", href: routes.admin }, ...accountLinks] : accountLinks;
 
   return <AccountMenu variant={variant} name={name} email={user.email ?? null} initial={initial} links={links} />;
 }

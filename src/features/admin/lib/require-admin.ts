@@ -6,7 +6,7 @@ import { isAdmin } from "../queries/is-admin";
 
 /**
  * Call first in every admin page and action. Layouts do not re-run on navigation, so a check there is not enough.
- * Row level security refuses the same people again in the database.
+ * The API and the database refuse the same people again.
  */
 export async function requireAdmin(): Promise<void> {
     if (!(await getCurrentUser()))

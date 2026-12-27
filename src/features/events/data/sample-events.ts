@@ -14,7 +14,7 @@ type SampleEvent = Pick<
     imageAlt: string;
 };
 
-/** The same demo events as database/seed.sql. Shown when the database cannot be reached. */
+/** The same demo events as database/seed.sql. Shown when the API cannot be reached. */
 const sampleEvents: readonly SampleEvent[] = [
     {
         slug: "sunset-jazz-on-the-terrace",

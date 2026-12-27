@@ -1,10 +1,10 @@
 import { eventCategories } from "../data/categories";
 import type { Event } from "../types/event";
 
-export const EVENT_COLUMNS =
-    "id, slug, title, description, category, area, venue, address, lat, lng, starts_at, ends_at, price_etb, image_src, image_alt, image_width, image_height, is_sample";
+/** Give up quickly on public pages: visitors see demo events instead of waiting for a sleeping API. */
+export const PUBLIC_TIMEOUT_MS = 5000;
 
-/** A row of the `events` table (see database/migration). */
+/** An event as the API sends it: a row of the `events` table (see database/migration). */
 export interface EventRow {
     id: string;
     slug: string;
