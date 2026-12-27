@@ -7,7 +7,7 @@ export default async function NewEventPage() {
 
     return (
         <>
-            <h1 className="font-display text-heading font-bold">Add event</h1>
+            <h1 className="font-poster text-heading">Add event</h1>
             <p className="text-foreground-muted mt-3">
                 It stays private until you approve it.
             </p>

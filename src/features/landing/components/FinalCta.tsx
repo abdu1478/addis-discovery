@@ -1,31 +1,39 @@
-import { LogoMark } from "@/components/layout/LogoMark";
+import { Sunrise } from "@/components/scene/Sunrise";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Section } from "@/components/ui/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Container } from "@/components/ui/Container";
 import { sectionIds } from "@/config/navigation";
 import { routes } from "@/config/routes";
+import { headingId } from "@/lib/ids";
 
 export function FinalCta() {
-  return (
-    <Section id={sectionIds.getStarted} tone="primary" className="relative overflow-hidden">
-      <LogoMark className="pointer-events-none absolute -right-20 -top-20 size-96 opacity-20" />
-      <div className="relative">
-        <SectionHeading
-          sectionId={sectionIds.getStarted}
-          align="center"
-          tone="inverse"
-          title="Find something to do in Addis Ababa tonight"
-          description="Browse events by date, category and neighborhood, or list your own for free."
-        />
-        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <ButtonLink href={routes.events} variant="accent" size="lg">
-            Browse events
-          </ButtonLink>
-          <ButtonLink href={routes.submitEvent} variant="inverse" size="lg">
-            List your event
-          </ButtonLink>
-        </div>
-      </div>
-    </Section>
-  );
+    return (
+        <section
+            id={sectionIds.getStarted}
+            aria-labelledby={headingId(sectionIds.getStarted)}
+            className="relative h-[46rem] overflow-hidden"
+        >
+            <Sunrise />
+            <Container className="relative pt-16 lg:pt-20">
+                <h2
+                    id={headingId(sectionIds.getStarted)}
+                    className="font-poster text-billboard"
+                >
+                    Find your next <br />
+                    day out
+                </h2>
+                <div className="mt-7 flex flex-wrap gap-3">
+                    <ButtonLink href={routes.events} size="lg">
+                        Browse events
+                    </ButtonLink>
+                    <ButtonLink
+                        href={routes.submitEvent}
+                        variant="inverse"
+                        size="lg"
+                    >
+                        List your event
+                    </ButtonLink>
+                </div>
+            </Container>
+        </section>
+    );
 }

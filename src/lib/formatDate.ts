@@ -28,3 +28,21 @@ export function formatDate(date: Date): string {
 
   return `${day}, ${time}`;
 }
+
+const dayFormatter = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  weekday: "short",
+  timeZone: ADDIS_TIME_ZONE,
+});
+
+/** The date in pieces for a poster, for example { day: "20", month: "Nov", weekday: "Fri" }, in Addis Ababa time. */
+export function posterDate(date: Date): { day: string; month: string; weekday: string } {
+  const parts = Object.fromEntries(dayFormatter.formatToParts(date).map((part) => [part.type, part.value]));
+  return { day: parts.day ?? "", month: parts.month ?? "", weekday: parts.weekday ?? "" };
+}
+
+/** Calendar day in Addis Ababa as "2026-11-20", which also sorts by date. */
+export function addisDay(date: Date): string {
+  return date.toLocaleDateString("sv-SE", { timeZone: ADDIS_TIME_ZONE });
+}

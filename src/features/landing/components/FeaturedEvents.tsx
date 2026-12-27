@@ -1,53 +1,70 @@
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
-import { Section } from "@/components/ui/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { sectionIds } from "@/config/navigation";
 import { routes } from "@/config/routes";
-import EventExplorer from "@/features/events/components/EventExplorer";
-import { EventsGridSkeleton } from "@/features/events/components/EventCardSkeleton";
+import EventCard from "@/features/events/components/EventCard";
+import { EventCardSkeleton } from "@/features/events/components/EventCardSkeleton";
 import { getUpcomingEvents } from "@/features/events/queries/get-upcoming-events";
+import { headingId } from "@/lib/ids";
+import { EventRail } from "./EventRail";
 
-/** Reuses the same EventExplorer and EventCard as the events page, so both always look and behave alike. */
+const posterClasses =
+    "relative w-[78vw] max-w-80 shrink-0 origin-top before:absolute before:-top-6 before:left-1/2 before:z-10 before:h-9 before:w-3 before:-translate-x-1/2 before:rounded-sm before:bg-accent-400";
+
+const heading = (
+    <div className="flex flex-wrap items-end justify-between gap-6">
+        <h2
+            id={headingId(sectionIds.events)}
+            className="font-poster text-heading"
+        >
+            Coming up in Addis Ababa
+        </h2>
+        <ButtonLink href={routes.events} variant="accent">
+            Browse all events
+        </ButtonLink>
+    </div>
+);
+
 export function FeaturedEvents() {
     return (
-        <Section id={sectionIds.events} tone="base">
-            <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                <SectionHeading
-                    sectionId={sectionIds.events}
-                    title="Coming up in Addis Ababa"
-                    description="The next events across the city, soonest first."
-                />
-                <ButtonLink
-                    href={routes.events}
-                    variant="outline"
-                    className="self-start sm:self-auto"
-                >
-                    Browse all events
-                </ButtonLink>
-            </div>
-
-            <div className="mt-10">
-                <Suspense fallback={<EventsGridSkeleton />}>
-                    <UpcomingEvents />
-                </Suspense>
-            </div>
-        </Section>
+        <section
+            id={sectionIds.events}
+            aria-labelledby={headingId(sectionIds.events)}
+            className="bg-ink-950 text-white"
+        >
+            <Suspense
+                fallback={
+                    <EventRail heading={heading}>
+                        {[0, 1, 2, 3].map((i) => (
+                            <li key={i} className={posterClasses}>
+                                <EventCardSkeleton />
+                            </li>
+                        ))}
+                    </EventRail>
+                }
+            >
+                <UpcomingEvents />
+            </Suspense>
+        </section>
     );
 }
 
 async function UpcomingEvents() {
-    const events = (await getUpcomingEvents()).slice(0, 6);
+    const events = (await getUpcomingEvents()).slice(0, 8);
 
     return (
-        <EventExplorer
-            events={events}
-            filteredEvents={events}
-            search=""
-            category="All"
-            showSearch={false}
-            showResultCount={false}
-            cardHeadingLevel="h3"
-        />
+        <EventRail heading={heading}>
+            {events.length === 0 ? (
+                <li className="text-lg">
+                    No events are listed yet. New ones appear here first.
+                </li>
+            ) : (
+                events.map((event) => (
+                    <li key={event.id} data-poster className={posterClasses}>
+                        <EventCard event={event} headingLevel="h3" />
+                    </li>
+                ))
+            )}
+        </EventRail>
     );
 }

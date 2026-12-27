@@ -21,7 +21,7 @@ export const metadata: Metadata = buildPageMetadata({
 export default function FavoritesPage() {
     return (
         <Container className="py-12">
-            <h1 className="font-display text-heading font-bold">
+            <h1 className="font-poster text-heading">
                 Saved events
             </h1>
             <Suspense fallback={<EventsGridSkeleton count={3} />}>

@@ -9,7 +9,8 @@ export interface EventRow {
     id: string;
     slug: string;
     title: string;
-    description: string | null;
+    /** Missing from lists. */
+    description?: string | null;
     category: string;
     area: string;
     venue: string;

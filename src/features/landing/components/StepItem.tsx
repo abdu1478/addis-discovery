@@ -4,23 +4,20 @@ import { cn } from "@/lib/cn";
 import type { ProcessStep } from "../types";
 
 export function StepItem({ step }: { step: ProcessStep }) {
-  const tone = toneStyles[step.tone];
-
-  return (
-    <li className={cn("border-t-4 pt-6", tone.bar)}>
-      <div className="flex items-center justify-between">
-        <span
-          aria-hidden="true"
-          className={cn("font-display text-6xl font-extrabold leading-none", tone.text)}
+    return (
+        <li
+            className={cn(
+                "flex min-h-72 flex-col justify-between p-7 lg:p-9",
+                toneStyles[step.tone].solid,
+            )}
         >
-          {step.number}
-        </span>
-        <span className={cn("inline-flex size-12 items-center justify-center rounded-2xl", tone.soft)}>
-          <Icon name={step.icon} size={24} />
-        </span>
-      </div>
-      <h3 className="mt-6 font-display text-2xl font-bold">{step.title}</h3>
-      <p className="mt-2 leading-relaxed text-foreground-muted">{step.description}</p>
-    </li>
-  );
+            <Icon name={step.icon} size={44} />
+            <div>
+                <h3 className="font-poster text-5xl">{step.title}</h3>
+                <p className="mt-3 max-w-xs text-lg leading-snug">
+                    {step.description}
+                </p>
+            </div>
+        </li>
+    );
 }

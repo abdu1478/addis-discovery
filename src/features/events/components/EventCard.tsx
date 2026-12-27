@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { AppImage } from "@/components/ui/AppImage";
-import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
+import { toneStyles } from "@/components/ui/tone";
 import { routes } from "@/config/routes";
-import { siteConfig } from "@/config/site";
-import { formatDate } from "@/lib/formatDate";
+import { cn } from "@/lib/cn";
+import { formatDate, posterDate } from "@/lib/formatDate";
 import { findCategoryByName } from "../lib/categories";
 import type { Event } from "../types/event";
 import FavoriteButton from "./favorite-button";
@@ -17,7 +17,7 @@ interface EventCardProps {
     preload?: boolean;
 }
 
-/** A server component. Only the save button needs the browser, so only it ships JavaScript. */
+/** An event as a small poster. A server component: only the save button ships JavaScript. */
 export default function EventCard({
     event,
     headingLevel = "h2",
@@ -25,12 +25,24 @@ export default function EventCard({
 }: EventCardProps) {
     const Heading = headingLevel;
     const category = findCategoryByName(event.category);
-    const formattedDate = formatDate(new Date(event.startDate));
+    const tone = toneStyles[category?.tone ?? "primary"];
+    const startsAt = new Date(event.startDate);
+    const date = posterDate(startsAt);
 
     return (
-        <article className="rounded-card bg-surface shadow-card focus-within:shadow-card-hover hover:shadow-card-hover relative flex h-full flex-col overflow-hidden transition-shadow duration-300">
-            {event.image ? (
-                <div className="bg-surface-muted relative aspect-8/5 overflow-hidden">
+        <article
+            className={cn(
+                "group relative flex h-full flex-col overflow-hidden rounded-xl",
+                tone.soft,
+            )}
+        >
+            <div
+                className={cn(
+                    "relative flex aspect-8/5 items-center justify-center overflow-hidden",
+                    tone.solid,
+                )}
+            >
+                {event.image ? (
                     <AppImage
                         src={event.image.src}
                         alt={event.image.alt}
@@ -38,28 +50,33 @@ export default function EventCard({
                         height={event.image.height}
                         preload={preload}
                         sizes="(min-width: 1024px) 28vw, (min-width: 640px) 45vw, 100vw"
-                        className="h-full w-full object-cover"
+                        className="size-full object-cover transition-transform duration-500 group-hover:scale-104"
                     />
-                </div>
-            ) : null}
+                ) : (
+                    <Icon name={category?.icon ?? "calendar"} size={88} />
+                )}
+                {event.isSample ? (
+                    <span className="text-ink-900 absolute top-3 left-3 rounded-md bg-white px-2 py-0.5 text-sm font-semibold">
+                        Sample
+                    </span>
+                ) : null}
+            </div>
 
-            <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3">
-                    <div className="flex flex-wrap gap-2">
-                        <Badge tone={category?.tone ?? "primary"}>
-                            {event.category}
-                        </Badge>
-                        {event.isSample ? (
-                            <Badge tone="neutral">Sample</Badge>
-                        ) : null}
-                    </div>
-                    <FavoriteButton
-                        eventId={event.id}
-                        eventTitle={event.title}
-                    />
-                </div>
+            <div className="flex flex-1 flex-col p-5">
+                <time
+                    dateTime={event.startDate}
+                    aria-label={formatDate(startsAt)}
+                    className="font-poster flex items-end gap-2.5"
+                >
+                    <span className="text-7xl leading-[0.75]">{date.day}</span>
+                    <span className="text-xl leading-[0.95]">
+                        {date.month}
+                        <br />
+                        {date.weekday}
+                    </span>
+                </time>
 
-                <Heading className="font-display mt-4 text-xl leading-snug font-bold">
+                <Heading className="font-poster mt-6 text-3xl leading-[0.98]">
                     <Link
                         href={`${routes.events}/${event.slug}`}
                         className="after:absolute after:inset-0"
@@ -67,41 +84,19 @@ export default function EventCard({
                         {event.title}
                     </Link>
                 </Heading>
+                <p className="mt-3 mb-4">
+                    {event.venue}, {event.area}
+                </p>
 
-                <dl className="text-foreground-muted mt-4 mb-5 space-y-2.5 text-sm sm:text-base">
-                    <div className="flex items-start gap-2.5">
-                        <dt className="sr-only">When</dt>
-                        <Icon
-                            name="calendar"
-                            size={20}
-                            className="text-interactive mt-0.5 shrink-0"
-                        />
-                        <dd>
-                            <time dateTime={event.startDate}>
-                                {formattedDate}
-                            </time>
-                        </dd>
-                    </div>
-                    <div className="flex items-start gap-2.5">
-                        <dt className="sr-only">Where</dt>
-                        <Icon
-                            name="map-pin"
-                            size={20}
-                            className="text-interactive mt-0.5 shrink-0"
-                        />
-                        <dd>
-                            {event.venue}
-                            <br />
-                            {event.area}, {siteConfig.city}
-                        </dd>
-                    </div>
-                </dl>
-
-                <div className="border-border mt-auto border-t pt-4">
-                    <span className="sr-only">Price: </span>
-                    <span className="text-foreground font-semibold">
+                <div className="mt-auto flex items-center justify-between">
+                    <p className="text-lg font-bold">
+                        <span className="sr-only">Price: </span>
                         {event.priceLabel}
-                    </span>
+                    </p>
+                    <FavoriteButton
+                        eventId={event.id}
+                        eventTitle={event.title}
+                    />
                 </div>
             </div>
         </article>

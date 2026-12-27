@@ -16,10 +16,7 @@ export async function RelatedEvents({
 
     return (
         <section aria-labelledby="related-heading" className="mt-12">
-            <h2
-                id="related-heading"
-                className="font-display text-2xl font-bold"
-            >
+            <h2 id="related-heading" className="font-poster text-4xl">
                 More like this
             </h2>
             <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

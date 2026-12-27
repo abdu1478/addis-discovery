@@ -35,7 +35,7 @@ export function SiteFooter() {
                         </div>
                     </div>
 
-                    <div className="grid gap-10 sm:grid-cols-3">
+                    <div className="grid gap-10 sm:grid-cols-2">
                         {footerNav.map((group) => (
                             <nav key={group.title} aria-label={group.title}>
                                 <h2 className="text-base font-bold text-white">

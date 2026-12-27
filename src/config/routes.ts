@@ -9,11 +9,8 @@ export const routes = {
     submitEvent: "/organizer/events/new",
     admin: "/admin/dashboard",
     adminNewEvent: "/admin/events/new",
-    guidelines: "/guidelines",
     resetPassword: "/reset-password",
     callback: "/callback",
-    about: "/about",
-    contact: "/contact",
     privacy: "/privacy",
     terms: "/terms",
 } as const;

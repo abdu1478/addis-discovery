@@ -13,7 +13,7 @@ export default async function EditEventPage({ params }: Props) {
 
     return (
         <>
-            <h1 className="font-display text-heading font-bold">Edit event</h1>
+            <h1 className="font-poster text-heading">Edit event</h1>
             {event.status === "published" ? (
                 <p className="text-foreground-muted mt-3">
                     This event is public. Changes show on the site when you

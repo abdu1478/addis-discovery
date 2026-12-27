@@ -1,6 +1,10 @@
 export const EVENT_COLUMNS =
     "id, slug, title, description, category, area, venue, address, lat, lng, starts_at, ends_at, price_etb, image_src, image_alt, image_width, image_height, is_sample";
 
+/** Lists leave out the long text: only an event's own page shows it. */
+export const EVENT_LIST_COLUMNS =
+    "id, slug, title, category, area, venue, address, lat, lng, starts_at, ends_at, price_etb, image_src, image_alt, image_width, image_height, is_sample";
+
 const ADDIS_OFFSET_MS = 3 * 60 * 60 * 1000; // UTC+3 all year
 
 /** "Jazz night" on 30 Dec 2026 gives "jazz-night-2026-12-30". Titles with no Latin letters give "event-...". */

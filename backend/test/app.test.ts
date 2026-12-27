@@ -15,7 +15,10 @@ const EVENT = {
 type Call = { method: string; path: string; authorization: string | null };
 
 /** The API with Supabase replaced by `answer`, and a record of what it asked for. */
-function setup(answer: (call: Call) => { status?: number; body: unknown }) {
+function setup(
+    answer: (call: Call) => { status?: number; body: unknown },
+    limits: { publicLimit?: number; accountLimit?: number } = {},
+) {
     const calls: Call[] = [];
     globalThis.fetch = async (input, init) => {
         const url = new URL(String(input));
@@ -34,6 +37,7 @@ function setup(answer: (call: Call) => { status?: number; body: unknown }) {
     const app = buildApp({
         supabaseUrl: "http://supabase.test",
         supabaseKey: "publishable",
+        ...limits,
     });
     return { app, calls };
 }
@@ -137,4 +141,74 @@ test("links use the title and the Addis Ababa date", () => {
         buildSlug("የሙዚቃ ምሽት", "2026-12-30T10:00:00.000Z"),
         "event-2026-12-30",
     );
+});
+
+test("too many requests from one address are refused, others still work", async () => {
+    const { app } = setup(() => ({ body: [] }), { publicLimit: 3 });
+    const from = (address: string) =>
+        app.inject({
+            url: "/events",
+            headers: { "cf-connecting-ip": address },
+        });
+    for (let i = 0; i < 3; i++)
+        assert.equal((await from("1.1.1.1")).statusCode, 200);
+    assert.equal((await from("1.1.1.1")).statusCode, 429);
+    assert.equal((await from("2.2.2.2")).statusCode, 200);
+});
+
+test("the account limit counts people, not addresses", async () => {
+    const { app } = setup(() => ({ body: [] }), { accountLimit: 2 });
+    const as = (token: string) =>
+        app.inject({
+            url: "/favorites/ids",
+            headers: { authorization: `Bearer ${token}` },
+        });
+    await as("one");
+    await as("one");
+    assert.equal((await as("one")).statusCode, 429);
+    assert.equal((await as("two")).statusCode, 200);
+});
+
+test("a rush of visitors shares one query, and an edit refreshes the list", async () => {
+    const { app, calls } = setup(({ path }) => ({
+        body: path === "admins" ? adminRow : [{ id: ID }],
+    }));
+    const queries = () =>
+        calls.filter((call) => call.path === "events" && call.method === "GET")
+            .length;
+    await Promise.all(Array.from({ length: 20 }, () => app.inject("/events")));
+    assert.equal(queries(), 1);
+
+    const edit = await app.inject({
+        method: "PUT",
+        url: `/admin/events/${ID}/status`,
+        headers: asPerson,
+        payload: { status: "published" },
+    });
+    assert.equal(edit.statusCode, 200, edit.body);
+    await app.inject("/events");
+    assert.equal(queries(), 2);
+});
+
+test("a failed list is not remembered", async () => {
+    let isDown = true;
+    const { app } = setup(() =>
+        isDown
+            ? { status: 500, body: { code: "XX000", message: "down" } }
+            : { body: [] },
+    );
+    assert.equal((await app.inject("/events")).statusCode, 500);
+    isDown = false;
+    assert.equal((await app.inject("/events")).statusCode, 200);
+});
+
+test("a huge body is refused", async () => {
+    const { app } = setup(() => ({ body: adminRow }));
+    const response = await app.inject({
+        method: "POST",
+        url: "/admin/events",
+        headers: asPerson,
+        payload: { ...EVENT, description: "x".repeat(70_000) },
+    });
+    assert.equal(response.statusCode, 413);
 });

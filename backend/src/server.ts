@@ -11,5 +11,8 @@ const app = buildApp({
     logger: true,
 });
 
+// Render sends SIGTERM before it replaces an instance: finish the requests in progress first.
+process.once("SIGTERM", () => void app.close().then(() => process.exit(0)));
+
 // Render sends traffic from outside the container, so listen on every interface.
 await app.listen({ port: Number(PORT), host: "0.0.0.0" });

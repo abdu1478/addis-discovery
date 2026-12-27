@@ -11,7 +11,6 @@ import { HowItWorks } from "@/features/landing/components/HowItWorks";
 import { Neighborhoods } from "@/features/landing/components/Neighborhoods";
 import { OrganizerCta } from "@/features/landing/components/OrganizerCta";
 import { TelegramCta } from "@/features/landing/components/TelegramCta";
-import { ValueProps } from "@/features/landing/components/ValueProps";
 import { faqItems } from "@/features/landing/data/faq";
 import { buildPageMetadata } from "@/lib/metadata";
 import { faqJsonLd, organizationJsonLd, websiteJsonLd } from "@/lib/structured-data";
@@ -28,7 +27,6 @@ export default function HomePage() {
     <>
       <JsonLd data={[organizationJsonLd(), websiteJsonLd(), faqJsonLd(faqItems)]} />
       <Hero />
-      <ValueProps />
       <FeaturedEvents />
       <Categories />
       <Neighborhoods />

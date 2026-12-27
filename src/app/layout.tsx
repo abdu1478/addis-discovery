@@ -12,6 +12,7 @@ import "leaflet/dist/leaflet.css";
 
 const display = Bricolage_Grotesque({
     subsets: ["latin"],
+    axes: ["opsz", "wdth"],
     variable: "--font-bricolage",
     display: "swap",
 });

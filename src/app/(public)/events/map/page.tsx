@@ -1,4 +1,11 @@
+import type { Metadata } from "next";
 import MapLoader from "@/features/map/components/map-loader";
+
+// Not finished: keep it out of search results.
+export const metadata: Metadata = {
+    title: "Event map",
+    robots: { index: false, follow: false },
+};
 
 export default function EventMapPage() {
     return (

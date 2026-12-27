@@ -11,7 +11,7 @@ export default async function AdminDashboardPage() {
     return (
         <>
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <h1 className="font-display text-heading font-bold">Events</h1>
+                <h1 className="font-poster text-heading">Events</h1>
                 <ButtonLink href={routes.adminNewEvent}>Add event</ButtonLink>
             </div>
             <AdminEventList

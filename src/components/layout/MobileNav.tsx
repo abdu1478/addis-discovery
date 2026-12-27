@@ -39,7 +39,7 @@ export function MobileNav({ items, primaryAction, accountSlot }: MobileNavProps)
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-border bg-background shadow-pop"
+        className="absolute inset-x-0 top-full mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain rounded-3xl bg-background shadow-pop"
       >
         <div className="space-y-5 px-5 py-4 sm:px-8">
           <nav aria-label="Mobile">

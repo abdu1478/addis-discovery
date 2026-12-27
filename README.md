@@ -1,7 +1,7 @@
 # Addis Discovery
 
 Event discovery for Addis Ababa: browse and search events, and save favorites to an account.
-Built with Next.js, Tailwind CSS, Fastify, Supabase and Leaflet.
+Built with Next.js, Tailwind CSS, GSAP, Fastify, Supabase and Leaflet.
 
 ## How it fits together
 
@@ -41,18 +41,19 @@ npm install && npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scroll scenes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The home page is an evening in Addis: the sky darkens, posters slide past, and a minibus drives its route as you scroll.
+The scenes use GSAP and start in `src/lib/scenes.ts`, which loads GSAP only after the page is ready. It is never loaded
+for people who ask for reduced motion, who save data, or who are on a 2G connection. They get the same page, standing still.
 
-## Learn More
+## Safeguards
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Request limits** (`backend/src/app.ts`): 600 a minute from one address, and 120 a minute for one signed-in person.
+- **Under load**: the API shares one database query between visitors for 15 seconds, and answers 503 at once when overloaded.
+- **Slow or missing API**: public pages wait 5 seconds, then show demo events.
+- **Browser rules** (`next.config.ts`): a content security policy, no framing, and no camera, microphone or location access.
+  A new outside image host, script or font must be added there.
 
 ## Deploy the API on Render
 

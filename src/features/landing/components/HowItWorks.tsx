@@ -1,22 +1,29 @@
-import { Section } from "@/components/ui/Section";
-import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Container } from "@/components/ui/Container";
 import { sectionIds } from "@/config/navigation";
+import { headingId } from "@/lib/ids";
 import { processSteps } from "../data/how-it-works";
 import { StepItem } from "./StepItem";
 
 export function HowItWorks() {
-  return (
-    <Section id={sectionIds.howItWorks} tone="surface">
-      <SectionHeading
-        sectionId={sectionIds.howItWorks}
-        title="From scrolling to showing up in three steps"
-        description="Planning a night out, a weekend with family or a day of learning takes a few taps."
-      />
-      <ol role="list" className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
-        {processSteps.map((step) => (
-          <StepItem key={step.number} step={step} />
-        ))}
-      </ol>
-    </Section>
-  );
+    return (
+        <section
+            id={sectionIds.howItWorks}
+            aria-labelledby={headingId(sectionIds.howItWorks)}
+            className="bg-surface pb-16 sm:pb-20 lg:pb-28"
+        >
+            <Container>
+                <h2 id={headingId(sectionIds.howItWorks)} className="sr-only">
+                    How it works
+                </h2>
+                <ol
+                    role="list"
+                    className="grid overflow-hidden rounded-3xl md:grid-cols-3"
+                >
+                    {processSteps.map((step) => (
+                        <StepItem key={step.number} step={step} />
+                    ))}
+                </ol>
+            </Container>
+        </section>
+    );
 }

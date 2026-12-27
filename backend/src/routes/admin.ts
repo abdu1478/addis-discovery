@@ -14,7 +14,15 @@ import {
 const COLUMNS = `${EVENT_COLUMNS}, status` as const;
 type ById = { Params: { id: string } };
 
-export async function adminRoutes(app: FastifyInstance): Promise<void> {
+interface AdminRoutesOptions {
+    /** Called after an event changes, so the public list is fetched again. */
+    onChange: () => void;
+}
+
+export async function adminRoutes(
+    app: FastifyInstance,
+    { onChange }: AdminRoutesOptions,
+): Promise<void> {
     // Row level security refuses the same people again in the database.
     app.addHook("preHandler", async ({ db }) => {
         const { data, error } = await db
@@ -66,6 +74,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
                 ));
             }
             if (error) throw toHttpError(error);
+            onChange();
             return reply.code(201).send(data);
         },
     );
@@ -83,6 +92,7 @@ export async function adminRoutes(app: FastifyInstance): Promise<void> {
             .maybeSingle();
         if (error) throw toHttpError(error);
         if (!data) throw new HttpError(404, "Event not found.");
+        onChange();
         return data;
     }
 
