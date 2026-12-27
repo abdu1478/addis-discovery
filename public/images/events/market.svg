@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <pattern id="stripes" width="80" height="10" patternUnits="userSpaceOnUse">
+      <rect width="40" height="10" fill="#6538DD"/>
+      <rect x="40" width="40" height="10" fill="#fff"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="#FFF3D6"/>
+  <path d="M0 60Q400 130 800 50" fill="none" stroke="#1A1433" stroke-opacity=".4" stroke-width="3"/>
+  <g>
+    <polygon points="70,86 114,92 92,138" fill="#FFB020"/>
+    <polygon points="190,102 234,106 212,152" fill="#14AE8B"/>
+    <polygon points="330,112 374,114 352,160" fill="#6538DD"/>
+    <polygon points="470,112 514,110 492,156" fill="#FFB020"/>
+    <polygon points="610,100 654,96 632,142" fill="#14AE8B"/>
+    <polygon points="730,80 774,72 752,120" fill="#6538DD"/>
+  </g>
+  <path d="M120 170H680L720 270A40 40 0 0 1 640 270A40 40 0 0 1 560 270A40 40 0 0 1 480 270A40 40 0 0 1 400 270A40 40 0 0 1 320 270A40 40 0 0 1 240 270A40 40 0 0 1 160 270A40 40 0 0 1 80 270Z" fill="url(#stripes)"/>
+  <rect x="112" y="290" width="12" height="150" fill="#1A1433"/>
+  <rect x="676" y="290" width="12" height="150" fill="#1A1433"/>
+  <rect x="90" y="400" width="620" height="34" rx="6" fill="#1A1433"/>
+  <g>
+    <circle cx="190" cy="372" r="26" fill="#FF8A5B"/><circle cx="246" cy="378" r="22" fill="#FFB020"/>
+    <circle cx="300" cy="374" r="26" fill="#14AE8B"/><circle cx="500" cy="376" r="24" fill="#9E80FB"/>
+    <circle cx="556" cy="372" r="26" fill="#FF8A5B"/><circle cx="612" cy="378" r="22" fill="#FFB020"/>
+  </g>
+  <rect x="360" y="338" width="80" height="62" rx="8" fill="#0B715C"/>
+</svg>

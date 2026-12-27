@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5429B9"/>
+      <stop offset="1" stop-color="#1A1433"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#g)"/>
+  <g fill="#fff" opacity=".08">
+    <polygon points="140,0 260,0 340,500 60,500"/>
+    <polygon points="430,0 530,0 720,500 380,500"/>
+  </g>
+  <g transform="translate(560 270)">
+    <circle r="170" fill="#140F2E"/>
+    <g fill="none" stroke="#6538DD" stroke-opacity=".7" stroke-width="3">
+      <circle r="142"/><circle r="116"/><circle r="92"/>
+    </g>
+    <circle r="52" fill="#FFB020"/>
+    <circle r="8" fill="#140F2E"/>
+    <path d="M-150 -40 A156 156 0 0 1 -40 -150" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g fill="#FFB020">
+    <ellipse cx="150" cy="330" rx="27" ry="19" transform="rotate(-20 150 330)"/>
+    <rect x="170" y="190" width="9" height="140"/>
+    <path d="M170 190 q64 10 62 74 q-30 -38 -62 -32z"/>
+  </g>
+  <g fill="#14AE8B">
+    <ellipse cx="290" cy="392" rx="22" ry="16" transform="rotate(-20 290 392)"/>
+    <rect x="307" y="272" width="8" height="120"/>
+  </g>
+</svg>
