@@ -7,6 +7,8 @@ export const routes = {
     signUp: "/sign-up",
     forgotPassword: "/forgot-password",
     submitEvent: "/organizer/events/new",
+    admin: "/admin/dashboard",
+    adminNewEvent: "/admin/events/new",
     guidelines: "/guidelines",
     resetPassword: "/reset-password",
     callback: "/callback",
@@ -25,3 +27,5 @@ export const eventsRoute = {
     byArea: (area: string): string =>
         `${routes.events}?area=${encodeURIComponent(area)}`,
 } as const;
+
+export const adminEventRoute = (id: string): string => `/admin/events/${id}`;

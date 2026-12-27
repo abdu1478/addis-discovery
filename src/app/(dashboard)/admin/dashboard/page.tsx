@@ -1,12 +1,29 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui/ButtonLink";
+import { routes } from "@/config/routes";
+import { AdminEventList } from "@/features/admin/components/AdminEventList";
+import { requireAdmin } from "@/features/admin/lib/require-admin";
+import { getAdminEvents } from "@/features/admin/queries/get-admin-events";
 
-export default function EventsPage() {
-  return (
-    <div>
-      <h1 className="text-3xl font-bold text-zinc-900">Events</h1>
-      <p className="mt-4 text-lg text-zinc-600">
-        Discover the latest concerts, workshops, exhibitions, and community events happening in Addis Ababa.
-      </p>
-    </div>
-  );
+export default async function AdminDashboardPage() {
+    await requireAdmin();
+    const events = await getAdminEvents();
+
+    return (
+        <>
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <h1 className="font-display text-heading font-bold">Events</h1>
+                <ButtonLink href={routes.adminNewEvent}>Add event</ButtonLink>
+            </div>
+            <AdminEventList
+                heading="Waiting for approval"
+                emptyText="Nothing is waiting. New events appear here first."
+                events={events.filter((event) => event.status === "draft")}
+            />
+            <AdminEventList
+                heading="Published"
+                emptyText="Nothing is public yet."
+                events={events.filter((event) => event.status === "published")}
+            />
+        </>
+    );
 }

@@ -1,6 +1,7 @@
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { accountLinks } from "@/config/navigation";
 import { routes } from "@/config/routes";
+import { isAdmin } from "@/features/admin/queries/is-admin";
 import { getCurrentUser } from "@/lib/supabase/get-user";
 import { AccountMenu } from "./AccountMenu";
 
@@ -25,5 +26,7 @@ export async function HeaderAccount({ variant }: HeaderAccountProps) {
   const name = fullName || user.email || "Your account";
   const initial = name.charAt(0).toUpperCase() || "?";
 
-  return <AccountMenu variant={variant} name={name} email={user.email ?? null} initial={initial} links={accountLinks} />;
+  const links = (await isAdmin()) ? [{ label: "Admin", href: routes.admin }, ...accountLinks] : accountLinks;
+
+  return <AccountMenu variant={variant} name={name} email={user.email ?? null} initial={initial} links={links} />;
 }

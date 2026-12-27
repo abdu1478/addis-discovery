@@ -8,12 +8,20 @@ Built with Next.js, Tailwind CSS, Supabase and Leaflet.
 In the Supabase SQL editor, run:
 
 1. `database/migration/0001_events_and_favorites.sql`: tables and access rules. Run it once.
-2. `database/seed.sql` (optional): seven demo events, labelled "Sample" on the site.
+2. `database/migration/0002_admin.sql`: the admin account rules. Run it once.
+3. `database/seed.sql` (optional): seven demo events, labelled "Sample" on the site.
 
 Then copy `.env.example` to `.env.local` and fill in the project URL and publishable key.
 
-To add an event, insert a row in the `events` table. It stays hidden until its `status` is `published`.
-Changes can take a few minutes to appear on the site.
+## Adding events
+
+Sign up in the app and confirm your email, then make that account the admin in the SQL editor:
+
+```sql
+insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';
+```
+
+"Admin" then appears in the account menu. New events are drafts, and show on the site once approved there.
 
 ## Getting Started
 

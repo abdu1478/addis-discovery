@@ -31,7 +31,10 @@ do $$
 declare removed integer;
 begin
   assert (select count(*) from public.events where slug like 'rls-%') = 1, 'accounts see published events only';
-  assert pg_temp.denied($q$update public.events set title = 'x'$q$), 'accounts cannot change events';
+  if not pg_temp.denied($q$update public.events set title = 'x'$q$) then
+    -- After 0002 accounts hold the update grant, and the policy leaves them no rows to change.
+    assert (select count(*) from public.events where title = 'x') = 0, 'accounts cannot change events';
+  end if;
   assert (select count(*) from public.favorites) = 0, 'accounts cannot read other people''s favorites';
   assert pg_temp.denied($q$insert into public.favorites values
     ('00000000-0000-0000-0000-00000000000b', '00000000-0000-0000-0000-0000000000e2')$q$), 'accounts cannot save for someone else';
