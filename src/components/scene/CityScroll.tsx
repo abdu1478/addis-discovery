@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
+import { driveMinibus } from "./minibus-motion";
 import { cn } from "@/lib/cn";
 import { MOTION_OK, useScene, type SceneSetup } from "@/lib/scenes";
 
@@ -14,6 +15,8 @@ const playEvening: SceneSetup = ({ gsap }, root) => {
     const media = gsap.matchMedia();
 
     media.add(MOTION_OK, () => {
+        const bus = root.querySelector("[data-bus]");
+        const drive = bus && driveMinibus(gsap, bus);
         const evening = gsap.timeline({
             defaults: { ease: "none" },
             scrollTrigger: {
@@ -22,6 +25,7 @@ const playEvening: SceneSetup = ({ gsap }, root) => {
                 end: "bottom bottom",
                 scrub: 0.6,
             },
+            onUpdate: () => drive?.(Number(gsap.getProperty(bus, "x"))),
         });
 
         evening
@@ -52,7 +56,7 @@ const playEvening: SceneSetup = ({ gsap }, root) => {
             .to("[data-lights='1']", { opacity: 1, duration: 0.06 }, 0.46)
             .to("[data-lights='2']", { opacity: 0.9, duration: 0.06 }, 0.56)
             .to("[data-tower-lines]", { opacity: 1, duration: 0.08 }, 0.5)
-            .to("[data-beam]", { opacity: 0.35, duration: 0.06 }, 0.4)
+            .to("[data-beam]", { opacity: 0.6, duration: 0.06 }, 0.4)
             .to("[data-cabin]", { opacity: 1, duration: 0.06 }, 0.4)
             .to("[data-stars]", { opacity: 0.9, duration: 0.2 }, 0.55)
             .fromTo(
@@ -64,7 +68,11 @@ const playEvening: SceneSetup = ({ gsap }, root) => {
             .fromTo(
                 "[data-bus]",
                 { x: () => (window.innerWidth < 1024 ? 640 : 300), y: 762 },
-                { x: 1420, duration: 1 },
+                {
+                    // Phones show a narrow slice of the city: keep the bus in it until night.
+                    x: () => (window.innerWidth < 1024 ? 1000 : 1420),
+                    duration: 1,
+                },
                 0,
             )
             .fromTo(

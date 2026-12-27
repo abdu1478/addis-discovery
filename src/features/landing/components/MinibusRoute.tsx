@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, type CSSProperties } from "react";
-import { Minibus } from "@/components/scene/Minibus";
+import { MinibusTop } from "@/components/scene/Minibus";
 import { eventsRoute } from "@/config/routes";
 import { DESKTOP, PHONE, useScene, type SceneSetup } from "@/lib/scenes";
 import type { Neighborhood } from "../types";
@@ -28,6 +28,45 @@ function placeStop(index: number) {
     return { x, y: ROWS[row], at: (ROW_STARTS[row] + driven) / LENGTH };
 }
 
+/** The point `driven` units along the road. */
+function pointOnRoad(driven: number) {
+    const [, second, third] = ROW_STARTS;
+    if (driven < 1120) return { x: driven - 60, y: ROWS[0] };
+    if (driven < second) {
+        const angle = (driven - 1120) / RADIUS;
+        return {
+            x: 1060 + RADIUS * Math.sin(angle),
+            y: ROWS[1] - RADIUS - RADIUS * Math.cos(angle),
+        };
+    }
+    if (driven < second + 920)
+        return { x: 1060 - (driven - second), y: ROWS[1] };
+    if (driven < third) {
+        const angle = (driven - second - 920) / RADIUS;
+        return {
+            x: 140 - RADIUS * Math.sin(angle),
+            y: ROWS[2] - RADIUS - RADIUS * Math.cos(angle),
+        };
+    }
+    return { x: 140 + driven - third, y: ROWS[2] };
+}
+
+const AXLE = 30; // from the middle of the bus to each axle
+
+/** Both axles follow the road, so the bus eases into a bend and out of it. */
+function placeBus(driven: number) {
+    const back = pointOnRoad(driven - AXLE);
+    const front = pointOnRoad(driven + AXLE);
+    return {
+        x: (back.x + front.x) / 2,
+        y: (back.y + front.y) / 2,
+        rotation:
+            (Math.atan2(front.y - back.y, front.x - back.x) * 180) / Math.PI,
+    };
+}
+
+const LANE_END = 44; // how close the bus gets to either end of the phone lane, in pixels
+
 const drive: SceneSetup = ({ gsap }, root) => {
     const items = gsap.utils.toArray<HTMLElement>("[data-stop]", root);
     const reach = (progress: number, at: (index: number) => number) =>
@@ -37,41 +76,30 @@ const drive: SceneSetup = ({ gsap }, root) => {
     const media = gsap.matchMedia();
 
     media.add(DESKTOP, () => {
-        // Wait at the start of the road until the first scroll.
-        gsap.set("[data-road-bus]", {
-            motionPath: { path: ROAD, autoRotate: true, end: 0 },
-        });
-        reach(0, (i) => placeStop(i).at);
-        const flip = gsap.utils.selector(root)("[data-flip]");
+        gsap.set("[data-road-bus]", { svgOrigin: "0 0" });
+        const show = (progress: number) => {
+            gsap.set("[data-road-bus]", placeBus(progress * LENGTH));
+            reach(progress, (i) => placeStop(i).at);
+        };
+
+        show(0); // wait at the start of the road until the first scroll
         gsap.timeline({
             defaults: { ease: "none", duration: 1 },
             scrollTrigger: {
                 trigger: root,
-                start: "top 65%",
-                end: "bottom 75%",
-                scrub: 0.6,
+                start: "top 75%",
+                end: "bottom 45%",
+                scrub: 0.8,
             },
             onUpdate() {
-                const progress = this.progress();
-                reach(progress, (i) => placeStop(i).at);
-                // On the way back the bus faces left. Mirror it so it is never upside down.
-                const back =
-                    progress > (1120 + TURN / 2) / LENGTH &&
-                    progress < (1120 + TURN * 1.5 + 920) / LENGTH;
-                gsap.set(flip, { scaleY: back ? -1 : 1 });
+                show(this.progress());
             },
-        })
-            .to(
-                "[data-road-bus]",
-                { motionPath: { path: ROAD, autoRotate: true } },
-                0,
-            )
-            .fromTo(
-                "[data-driven]",
-                { strokeDashoffset: 1000 },
-                { strokeDashoffset: 0 },
-                0,
-            );
+        }).fromTo(
+            "[data-driven]",
+            { strokeDashoffset: 1000 },
+            { strokeDashoffset: 0 },
+            0,
+        );
         return () => reach(1, () => 0);
     });
 
@@ -84,12 +112,18 @@ const drive: SceneSetup = ({ gsap }, root) => {
                 start: "top 60%",
                 end: "bottom 60%",
                 scrub: 0.4,
+                invalidateOnRefresh: true,
             },
             onUpdate() {
                 reach(this.progress(), (i) => (i + 0.4) / items.length);
             },
         })
-            .fromTo("[data-lane-bus]", { top: "0%" }, { top: "100%" }, 0)
+            .fromTo(
+                "[data-lane-bus]",
+                { y: 0 },
+                { y: () => root.offsetHeight - 2 * LANE_END },
+                0,
+            )
             .fromTo("[data-lane]", { scaleY: 0 }, { scaleY: 1 }, 0);
         return () => reach(1, () => 0);
     });
@@ -139,7 +173,7 @@ export function MinibusRoute({ stops }: { stops: readonly Neighborhood[] }) {
             {/* The phone version of the road is a straight lane beside the list. */}
             <div
                 aria-hidden="true"
-                className="bg-ink-900 absolute inset-y-0 left-5 w-9 rounded-full lg:hidden"
+                className="bg-ink-900 absolute inset-y-0 left-5 w-9 overflow-hidden rounded-full lg:hidden"
             >
                 <div
                     data-lane
@@ -147,10 +181,13 @@ export function MinibusRoute({ stops }: { stops: readonly Neighborhood[] }) {
                 />
                 <svg
                     data-lane-bus
-                    viewBox="0 0 200 104"
-                    className="scenes:block absolute -left-4 hidden w-17 -translate-y-1/2 overflow-visible"
+                    viewBox="-20 -52 40 104"
+                    className="scenes:block absolute left-1 hidden w-7 overflow-visible"
+                    style={{ top: LANE_END - 36 }}
                 >
-                    <Minibus />
+                    <g transform="rotate(90)">
+                        <MinibusTop />
+                    </g>
                 </svg>
             </div>
 
@@ -191,11 +228,7 @@ export function MinibusRoute({ stops }: { stops: readonly Neighborhood[] }) {
                 className="scenes:lg:block pointer-events-none absolute inset-0 hidden size-full overflow-visible"
             >
                 <g data-road-bus>
-                    <g data-flip>
-                        <g transform="translate(-75 -58) scale(0.75)">
-                            <Minibus />
-                        </g>
-                    </g>
+                    <MinibusTop />
                 </g>
             </svg>
         </div>
