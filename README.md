@@ -8,7 +8,7 @@ Built with Next.js, Tailwind CSS, GSAP, Fastify, Supabase and Leaflet.
 - **Site** (`src/`, on Vercel): Next.js. It signs people in with Supabase and calls the API from the server.
 - **API** (`backend/`, on Render): Fastify and TypeScript. It serves events, favorites and the admin actions.
 - **Database** (Supabase Postgres): the API forwards each person's token, so row level security applies to every query.
-  The API holds no secret key.
+  Only the Telegram bot uses a secret key.
 
 ## Database setup
 
@@ -16,7 +16,8 @@ In the Supabase SQL editor, run:
 
 1. `database/migration/0001_events_and_favorites.sql`: tables and access rules. Run it once.
 2. `database/migration/0002_admin.sql`: the admin account rules. Run it once.
-3. `database/seed.sql` (optional): seven demo events, labelled "Sample" on the site.
+3. `database/migration/0003_telegram.sql`: lets the Telegram bot add events. Run it once.
+4. `database/seed.sql` (optional): seven demo events, labelled "Sample" on the site.
 
 Then copy `.env.example` to `.env.local`, and `backend/.env.example` to `backend/.env`, and fill both in.
 
@@ -29,6 +30,21 @@ insert into public.admins (user_id) select id from auth.users where email = 'you
 ```
 
 "Admin" then appears in the account menu. New events are drafts, and show on the site once approved there.
+
+## Telegram bot
+
+Send or forward an event to the bot, and it saves a draft with an Approve button. It reads the title, date, time, area,
+venue, price and category with plain rules, and asks for what it cannot find. Reply to its message to correct an event,
+or reply with a location to put it on the map. It obeys one Telegram account and ignores everyone else.
+
+1. Create a bot with [@BotFather](https://t.me/BotFather) and set `TELEGRAM_BOT_TOKEN` on Render. The API connects
+   itself to the bot when it starts.
+2. Send the bot any message. It answers with your Telegram id: set it as `TELEGRAM_ADMIN_ID`.
+3. Set `SUPABASE_SECRET_KEY` to a secret key from Supabase, under Project Settings > API Keys. It skips row level
+   security, so keep it on Render only.
+
+It does not import pictures, and it reads dates in the Gregorian calendar. A time without AM or PM is asked about,
+because it could be on the Ethiopian clock.
 
 ## Getting Started
 
@@ -67,6 +83,8 @@ Create a web service from this repository with these settings:
 | Health check path | `/health` |
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+
+The bot's three settings are optional: see [Telegram bot](#telegram-bot).
 
 Free services sleep after 15 minutes without visits and take about a minute to wake. The site shows demo events meanwhile.
 

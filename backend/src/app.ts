@@ -8,6 +8,7 @@ import { HttpError } from "./errors.js";
 import { adminRoutes } from "./routes/admin.js";
 import { accountRoutes } from "./routes/account.js";
 import { eventRoutes, loadUpcomingEvents } from "./routes/events.js";
+import { telegramRoutes, type TelegramConfig } from "./routes/telegram.js";
 
 interface AppOptions extends DbConfig {
     logger?: boolean;
@@ -15,6 +16,8 @@ interface AppOptions extends DbConfig {
     publicLimit?: number;
     /** Requests a minute from one signed-in person. */
     accountLimit?: number;
+    /** Leave out to run without the Telegram bot. */
+    telegram?: TelegramConfig;
 }
 
 const UPCOMING_TTL_MS = 15_000;
@@ -36,6 +39,7 @@ export function buildApp({
     logger = false,
     publicLimit = 600,
     accountLimit = 120,
+    telegram,
     ...config
 }: AppOptions): FastifyInstance {
     const app = Fastify({
@@ -109,6 +113,14 @@ export function buildApp({
             onChange: upcoming.clear,
         });
     });
+
+    if (telegram) {
+        app.register(telegramRoutes, {
+            prefix: "/telegram",
+            ...telegram,
+            onChange: upcoming.clear,
+        });
+    }
 
     return app;
 }

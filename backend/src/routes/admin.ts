@@ -1,17 +1,10 @@
-import { randomUUID } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { FastifyInstance } from "fastify";
-import { toHttpError, UNIQUE_VIOLATION } from "../db.js";
+import { toHttpError } from "../db.js";
 import { HttpError } from "../errors.js";
-import {
-    buildSlug,
-    EVENT_COLUMNS,
-    eventBody,
-    idParams,
-    type EventBody,
-} from "../events.js";
+import { ADMIN_COLUMNS, insertEvent, updateEvent } from "../event-writes.js";
+import { eventBody, idParams, type EventBody } from "../events.js";
 
-const COLUMNS = `${EVENT_COLUMNS}, status` as const;
 type ById = { Params: { id: string } };
 
 interface AdminRoutesOptions {
@@ -37,7 +30,7 @@ export async function adminRoutes(
     app.get("/", async ({ db }) => {
         const { data, error } = await db
             .from("events")
-            .select(COLUMNS)
+            .select(ADMIN_COLUMNS)
             .order("starts_at", { ascending: false });
         if (error) throw toHttpError(error);
         return data;
@@ -46,7 +39,7 @@ export async function adminRoutes(
     app.get<ById>("/:id", { schema: { params: idParams } }, async (request) => {
         const { data, error } = await request.db
             .from("events")
-            .select(COLUMNS)
+            .select(ADMIN_COLUMNS)
             .eq("id", request.params.id)
             .maybeSingle();
         if (error) throw toHttpError(error);
@@ -59,21 +52,7 @@ export async function adminRoutes(
         "/",
         { schema: { body: eventBody } },
         async (request, reply) => {
-            const insert = (slug: string) =>
-                request.db
-                    .from("events")
-                    .insert({ ...request.body, slug })
-                    .select(COLUMNS)
-                    .single();
-
-            const slug = buildSlug(request.body.title, request.body.starts_at);
-            let { data, error } = await insert(slug);
-            if (error?.code === UNIQUE_VIOLATION) {
-                ({ data, error } = await insert(
-                    `${slug}-${randomUUID().slice(0, 4)}`,
-                ));
-            }
-            if (error) throw toHttpError(error);
+            const data = await insertEvent(request.db, request.body);
             onChange();
             return reply.code(201).send(data);
         },
@@ -84,14 +63,7 @@ export async function adminRoutes(
         id: string,
         columns: Record<string, unknown>,
     ) {
-        const { data, error } = await db
-            .from("events")
-            .update(columns)
-            .eq("id", id)
-            .select(COLUMNS)
-            .maybeSingle();
-        if (error) throw toHttpError(error);
-        if (!data) throw new HttpError(404, "Event not found.");
+        const data = await updateEvent(db, id, columns);
         onChange();
         return data;
     }
