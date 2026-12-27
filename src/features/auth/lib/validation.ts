@@ -28,8 +28,9 @@ export function validatePassword(password: string): string | null {
   if (password.length < PASSWORD_MIN_LENGTH) {
     return `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
   }
-  if (password.length > PASSWORD_MAX_LENGTH) {
-    return `Password must be ${PASSWORD_MAX_LENGTH} characters or fewer.`;
+  // Counted in bytes, as Supabase does: an Amharic letter takes three.
+  if (new TextEncoder().encode(password).length > PASSWORD_MAX_LENGTH) {
+    return "That password is too long. Try a shorter one.";
   }
   if (!/\p{L}/u.test(password) || !/\d/.test(password)) {
     return "Password must include at least one letter and one number.";

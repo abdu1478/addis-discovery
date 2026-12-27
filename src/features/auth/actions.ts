@@ -27,9 +27,19 @@ function mapAuthError(error: AuthError): string {
     case "email_not_confirmed":
       return "Please confirm your email first. Check your inbox for the confirmation link.";
     case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
     case "over_sms_send_rate_limit":
       return "Too many attempts. Please wait a few minutes and try again.";
+    case "over_email_send_rate_limit":
+      return "We cannot send more emails right now. Try again in an hour, or continue with Google.";
+    case "email_address_not_authorized":
+      console.error("[auth]", error.code, "Supabase only emails the project's team until custom SMTP is set up.");
+      return "We cannot send email to this address yet. Please continue with Google instead.";
+    case "email_address_invalid":
+    case "validation_failed":
+      return "Enter a valid email address, like name@example.com.";
+    case "signup_disabled":
+    case "email_provider_disabled":
+      return "Signing up by email is switched off right now. Please continue with Google instead.";
     case "weak_password":
       return "That password is too easy to guess. Try a longer one with a mix of characters.";
     case "same_password":

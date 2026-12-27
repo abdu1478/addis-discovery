@@ -21,6 +21,17 @@ In the Supabase SQL editor, run:
 
 Then copy `.env.example` to `.env.local`, and `backend/.env.example` to `backend/.env`, and fill both in.
 
+## Sign-in setup
+
+In Supabase, under Authentication > URL Configuration:
+
+- **Site URL**: the site's main address, for example `https://addis-discovery.vercel.app`.
+- **Redirect URLs**: `https://addis-discovery.vercel.app/callback**` and `http://localhost:3000/callback**`.
+
+If these are missing, Supabase sends people to the Site URL's home page after Google or an email link.
+Supabase's built-in email only reaches members of the Supabase organization, a few an hour. Set up custom SMTP
+before other people sign up by email. Google sign-in does not need it.
+
 ## Adding events
 
 Sign up in the app and confirm your email, then make that account the admin in the SQL editor:

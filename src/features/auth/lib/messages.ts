@@ -19,6 +19,8 @@ const notices: Record<string, AuthNoticeContent> = {
 /** Error messages shown after a redirect (?error=...). */
 const errors: Record<string, string> = {
   callback: "That link is invalid or has expired. Please try again.",
+  browser:
+    "This link was opened in a different browser from the one you started in. If you were confirming your email, it is confirmed: sign in below. Otherwise, please start again here.",
   oauth: "We could not sign you in with Google. Please try again.",
 };
 

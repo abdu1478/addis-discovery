@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
     const failureTarget = next.startsWith(routes.resetPassword)
         ? routes.forgotPassword
         : routes.signIn;
-    const failWith = (key: "callback" | "oauth") =>
+    const failWith = (key: "callback" | "oauth" | "browser") =>
         NextResponse.redirect(`${base}${failureTarget}?error=${key}`);
 
     const providerError = searchParams.get("error");
@@ -32,10 +32,12 @@ export async function GET(request: NextRequest) {
 
     const supabase = await createClient();
     let failed = true;
+    let wrongBrowser = false;
 
     if (code) {
         const { error } = await supabase.auth.exchangeCodeForSession(code);
         failed = Boolean(error);
+        wrongBrowser = error?.code === "pkce_code_verifier_not_found";
     } else if (tokenHash && type) {
         const { error } = await supabase.auth.verifyOtp({
             type,
@@ -44,7 +46,7 @@ export async function GET(request: NextRequest) {
         failed = Boolean(error);
     }
 
-    if (failed) return failWith("callback");
+    if (failed) return failWith(wrongBrowser ? "browser" : "callback");
 
     return NextResponse.redirect(`${base}${next}`);
 }
