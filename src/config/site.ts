@@ -1,6 +1,9 @@
 const DEFAULT_SITE_URL = "https://addisdiscovery.com";
 const DEFAULT_TELEGRAM_URL = "https://t.me/addisdiscovery";
 
+/** On Vercel, the project's production domain (no protocol). Set automatically for Next.js projects. */
+const vercelDomain = process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL;
+
 function stripTrailingSlash(value: string): string {
   return value.replace(/\/+$/, "");
 }
@@ -11,7 +14,9 @@ function stripTrailingSlash(value: string): string {
  */
 export const siteConfig = {
   name: "Addis Discovery",
-  url: stripTrailingSlash(process.env.NEXT_PUBLIC_SITE_URL ?? DEFAULT_SITE_URL),
+  url: stripTrailingSlash(
+    process.env.NEXT_PUBLIC_SITE_URL || (vercelDomain ? `https://${vercelDomain}` : DEFAULT_SITE_URL),
+  ),
   language: "en",
   ogLocale: "en_US",
   city: "Addis Ababa",

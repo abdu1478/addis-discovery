@@ -46,6 +46,21 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Import the repository at [vercel.com/new](https://vercel.com/new). The Next.js defaults are correct.
+   On the Hobby plan, a private repository only deploys commits written by the Vercel account's owner, so make
+   the repository public first if others have committed.
+2. Add these environment variables before the first deploy:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   | Name | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+
+   They are built into the site, so redeploy after changing them. `NEXT_PUBLIC_SITE_URL` is optional: without it,
+   links use the project's production domain on Vercel.
+3. In Supabase, under Authentication > URL Configuration, set the Site URL to `https://<your-domain>` and add
+   `https://<your-domain>/callback**` to the redirect URLs. Email confirmation, password reset and Google sign-in
+   return there.
+
+The build does not need the database. If Supabase is paused, pages still load but show no events, and sign-in fails.
+Free Supabase projects pause after about a week of low activity.
