@@ -70,5 +70,6 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
    `https://<your-domain>/callback**` to the redirect URLs. Email confirmation, password reset and Google sign-in
    return there.
 
-The build does not need the database. If Supabase is paused, pages still load but show no events, and sign-in fails.
+The build does not need the database. If Supabase is paused, the site shows the demo events from
+`src/features/events/data/sample-events.ts`, labelled "Sample", and sign-in fails.
 Free Supabase projects pause after about a week of low activity.

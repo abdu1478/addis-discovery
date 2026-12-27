@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/formatDate";
 
 /** Shows what a channel post looks like: short details and a link to the full page. */
 export async function TelegramPostPreview() {
-    const event = (await getUpcomingEvents())?.[0];
+    const event = (await getUpcomingEvents())[0];
 
     if (!event) return null;
 

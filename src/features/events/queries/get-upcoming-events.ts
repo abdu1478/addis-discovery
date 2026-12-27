@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { createPublicClient } from "@/lib/supabase/public";
+import { getSampleEvents } from "../data/sample-events";
 import type { Event } from "../types/event";
 import { EVENT_COLUMNS, toEvent, type EventRow } from "./event-row";
 
@@ -22,14 +23,14 @@ async function fetchUpcomingEvents(): Promise<Event[]> {
     return data.map(toEvent);
 }
 
-/** Events that have not finished yet, soonest first. Null when they could not be loaded. */
-export async function getUpcomingEvents(): Promise<Event[] | null> {
+/** Events that have not finished yet, soonest first. Demo events when the database cannot be reached. */
+export async function getUpcomingEvents(): Promise<Event[]> {
     // Load per request, not during the build, so a build never depends on the database.
     await connection();
     try {
         return await fetchUpcomingEvents();
     } catch (error) {
         console.error("[events]", error);
-        return null;
+        return getSampleEvents();
     }
 }

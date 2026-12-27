@@ -6,7 +6,6 @@ import { sectionIds } from "@/config/navigation";
 import { routes } from "@/config/routes";
 import EventExplorer from "@/features/events/components/EventExplorer";
 import { EventsGridSkeleton } from "@/features/events/components/EventCardSkeleton";
-import { EventsUnavailable } from "@/features/events/components/EventsUnavailable";
 import { getUpcomingEvents } from "@/features/events/queries/get-upcoming-events";
 
 /** Reuses the same EventExplorer and EventCard as the events page, so both always look and behave alike. */
@@ -38,8 +37,7 @@ export function FeaturedEvents() {
 }
 
 async function UpcomingEvents() {
-    const events = (await getUpcomingEvents())?.slice(0, 6);
-    if (!events) return <EventsUnavailable />;
+    const events = (await getUpcomingEvents()).slice(0, 6);
 
     return (
         <EventExplorer

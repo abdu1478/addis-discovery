@@ -8,7 +8,7 @@ export async function RelatedEvents({
     category: string;
     excludeId: string;
 }) {
-    const events = (await getUpcomingEvents()) ?? [];
+    const events = await getUpcomingEvents();
     const related = events
         .filter((e) => e.category === category && e.id !== excludeId)
         .slice(0, 3);
